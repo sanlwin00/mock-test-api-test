@@ -23,11 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\mock-test-api\MockTestApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\mock-test-api\MockTestApi.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
 </Project>

@@ -108,6 +108,7 @@ namespace MockTestApi.Tests.Services
 
             var user = new User
             {
+                Id = "user123",
                 Email = "test@example.com",
                 PasswordSalt = "salt",
                 PasswordHash = "hash"
@@ -136,6 +137,7 @@ namespace MockTestApi.Tests.Services
 
             var user = new User
             {
+                Id = "user123",
                 Email = "test@example.com",
                 PasswordSalt = "testsalt",
                 PasswordHash = "incorrecthash"
@@ -164,9 +166,10 @@ namespace MockTestApi.Tests.Services
 
             var user = new User
             {
+                Id = "user123",
                 Email = "test@example.com",
                 PasswordSalt = "testsalt",
-                PasswordHash = "1l5ReVmS6R5VU0Z9JHS9/wofPcsqPKVvrccSUjikq6c="
+                PasswordHash = "d65e51795992e91e5553467d2474bdff0a1f3dcb2a3ca56fadc7125238a4aba7"
             };
 
             _userRepositoryMock.Setup(x => x.GetByUsernameAsync("test@example.com"))
@@ -258,7 +261,7 @@ namespace MockTestApi.Tests.Services
                 Id = "user123",
                 Email = "test@example.com",
                 PasswordSalt = "testsalt",
-                PasswordHash = "1l5ReVmS6R5VU0Z9JHS9/wofPcsqPKVvrccSUjikq6c="
+                PasswordHash = "d65e51795992e91e5553467d2474bdff0a1f3dcb2a3ca56fadc7125238a4aba7"
             };
 
             _userRepositoryMock.Setup(x => x.GetByUsernameAsync("test@example.com"))
@@ -289,7 +292,7 @@ namespace MockTestApi.Tests.Services
                 Id = null!, // Null ID
                 Email = "test@example.com",
                 PasswordSalt = "testsalt",
-                PasswordHash = "1l5ReVmS6R5VU0Z9JHS9/wofPcsqPKVvrccSUjikq6c="
+                PasswordHash = "d65e51795992e91e5553467d2474bdff0a1f3dcb2a3ca56fadc7125238a4aba7"
             };
 
             _userRepositoryMock.Setup(x => x.GetByUsernameAsync("test@example.com"))
@@ -317,7 +320,7 @@ namespace MockTestApi.Tests.Services
                 Id = "user123",
                 Email = null!, // Null email
                 PasswordSalt = "testsalt",
-                PasswordHash = "1l5ReVmS6R5VU0Z9JHS9/wofPcsqPKVvrccSUjikq6c="
+                PasswordHash = "d65e51795992e91e5553467d2474bdff0a1f3dcb2a3ca56fadc7125238a4aba7"
             };
 
             _userRepositoryMock.Setup(x => x.GetByUsernameAsync("test@example.com"))
@@ -389,7 +392,7 @@ namespace MockTestApi.Tests.Services
                 Id = "user123",
                 Email = "test@example.com",
                 PasswordSalt = "testsalt",
-                PasswordHash = "1l5ReVmS6R5VU0Z9JHS9/wofPcsqPKVvrccSUjikq6c="
+                PasswordHash = "d65e51795992e91e5553467d2474bdff0a1f3dcb2a3ca56fadc7125238a4aba7"
             };
 
             _userRepositoryMock.Setup(x => x.GetByUsernameAsync("test@example.com"))

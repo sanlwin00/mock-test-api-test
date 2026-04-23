@@ -177,22 +177,91 @@ namespace MockTestApi.Tests.Services
             {
                 Product = new MockTestApi.Models.Product
                 {
-                    Name = "Test Product",
-                    Price = 19.99,
-                    Qty = 2
+                    Name = "Premium Subscription - 30 days",
+                    Price = 14.90,
+                    Qty = 1
                 },
-                Currency = "EUR",
+                Currency = "cad",
+                ApprovedUrl = "https://example.com/success",
+                CancelUrl = "https://example.com/cancel",
+                PromoId = null
+            };
+
+            // Assert
+            stripeRequest.Product.Name.Should().Be("Premium Subscription - 30 days");
+            stripeRequest.Product.Price.Should().Be(14.90);
+            stripeRequest.Product.Qty.Should().Be(1);
+            stripeRequest.Currency.Should().Be("cad");
+            stripeRequest.ApprovedUrl.Should().Be("https://example.com/success");
+            stripeRequest.CancelUrl.Should().Be("https://example.com/cancel");
+            stripeRequest.PromoId.Should().BeNull();
+        }
+
+        [Fact]
+        public void CreateSession_WithFirstVisitDiscount_RequestShouldHavePromoIdAndDiscountedPrice()
+        {
+            // Simulates frontend sending FIRST24 promo when offer is active
+            var stripeRequest = new StripeRequestDto
+            {
+                Product = new MockTestApi.Models.Product
+                {
+                    Name = "Premium Subscription - 30 days",
+                    Price = 9.90,
+                    Qty = 1
+                },
+                Currency = "cad",
+                ApprovedUrl = "https://example.com/success",
+                CancelUrl = "https://example.com/cancel",
+                PromoId = "FIRST24"
+            };
+
+            stripeRequest.Product.Price.Should().Be(9.90);
+            stripeRequest.PromoId.Should().Be("FIRST24");
+        }
+
+        [Fact]
+        public void CreateSession_PriceValidation_OnlyAllowedPricesShouldPass()
+        {
+            // Allowed set: 14.90 (base) and 9.90 (first-visit discount)
+            var allowedPrices = new[] { 14.90, 9.90 };
+
+            // Validate logic mirrors PaymentService.CreateSession
+            bool IsAllowed(double price) =>
+                allowedPrices.Any(p => Math.Abs(p - price) < 0.001);
+
+            IsAllowed(14.90).Should().BeTrue("base price must be accepted");
+            IsAllowed(9.90).Should().BeTrue("first-visit discounted price must be accepted");
+            IsAllowed(0.01).Should().BeFalse("arbitrary low price must be rejected");
+            IsAllowed(99.99).Should().BeFalse("arbitrary high price must be rejected");
+        }
+
+        [Fact]
+        public async Task CreateSession_WithInvalidPrice_ShouldThrowInvalidOperationException()
+        {
+            // Arrange — price not in allowed set {14.90, 9.90}
+            var userId = "64f1234567890abcdef12345";
+            var stripeRequest = new StripeRequestDto
+            {
+                Product = new MockTestApi.Models.Product
+                {
+                    Name = "Premium Subscription - 30 days",
+                    Price = 0.01,
+                    Qty = 1
+                },
+                Currency = "cad",
                 ApprovedUrl = "https://example.com/success",
                 CancelUrl = "https://example.com/cancel"
             };
 
-            // Assert
-            stripeRequest.Product.Name.Should().Be("Test Product");
-            stripeRequest.Product.Price.Should().Be(19.99);
-            stripeRequest.Product.Qty.Should().Be(2);
-            stripeRequest.Currency.Should().Be("EUR");
-            stripeRequest.ApprovedUrl.Should().Be("https://example.com/success");
-            stripeRequest.CancelUrl.Should().Be("https://example.com/cancel");
+            var user = new User { Id = userId, Email = "test@example.com" };
+            _userServiceMock.Setup(x => x.GetUserByIdAsync(userId)).ReturnsAsync(user);
+
+            // Act & Assert
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _paymentService.CreateSession(stripeRequest, userId));
+
+            exception.Message.Should().Contain("Invalid price");
+            exception.Message.Should().Contain("0.01");
         }
 
         [Fact]
